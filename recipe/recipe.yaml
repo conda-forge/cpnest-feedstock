@@ -1,0 +1,63 @@
+schema_version: 1
+
+context:
+  version: "0.12.0"
+
+package:
+  name: cpnest
+  version: ${{ version }}
+
+source:
+  url: https://files.pythonhosted.org/packages/source/c/cpnest/cpnest-${{ version }}.tar.gz
+  sha256: 27d10ac259c40c00195ae2a316b9edaf79c4b7e7ff638b5e47b90600ccf6e802
+
+build:
+  number: 2
+  script: ${{ PYTHON }} -m pip install . -vv
+  skip:
+    - python_impl != 'cpython'
+
+requirements:
+  build:
+    - ${{ compiler('c') }}
+    - ${{ stdlib("c") }}
+    - if: build_platform != target_platform
+      then:
+        - cross-python_${{ target_platform }}
+        - numpy
+        - python
+  host:
+    - cython
+    - numpy
+    - pip
+    - python
+    - setuptools
+    - setuptools_scm
+  run:
+    - corner
+    - matplotlib-base
+    - numpy
+    - python
+    - scipy
+    - tqdm
+
+tests:
+  - python:
+      imports:
+        - cpnest
+        - cpnest.parameter
+      pip_check: true
+
+about:
+  summary: "CPNest: Parallel nested sampling"
+  homepage: https://github.com/johnveitch/cpnest
+  repository: https://github.com/johnveitch/cpnest
+  documentation: https://johnveitch.github.io/cpnest/
+  license: MIT
+  license_file: LICENSE
+
+extra:
+  recipe-maintainers:
+    - duncanmmacleod
+    - johnveitch
+    - wdpozzo
